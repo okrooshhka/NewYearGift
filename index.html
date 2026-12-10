@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>С Новым 2027 годом, лучшая мама на свете!</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome для уютных праздничных иконок -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Canvas Confetti для праздничного салюта -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FDF8F2',
+            creamDark: '#F5ECE0',
+            emeraldDeep: '#1B4332',
+            emeraldLight: '#2D6A4F',
+            cranberry: '#9E2A2B',
+            cranberryLight: '#B83A3B',
+            goldSoft: '#D4A359',
+            goldLight: '#F3E5C8',
+            cocoa: '#2B211E',
+            cocoaMuted: '#5C4D47'
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'serif'],
+            sans: ['"Montserrat"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FDF8F2;
+      color: #2B211E;
+      font-family: 'Montserrat', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Канвас со снежинками на заднем плане */
+    #snowCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* Перфорация купонов */
+    .coupon-card {
+      position: relative;
+      background: #FFFFFF;
+      border: 2px dashed #D4A359;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .coupon-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px -8px rgba(27, 67, 50, 0.14);
+    }
+
+    /* Печать "АКТИВИРОВАНО" */
+    .stamp-activated {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-12deg) scale(1);
+      border: 4px solid #9E2A2B;
+      color: #9E2A2B;
+      font-weight: 800;
+      letter-spacing: 2px;
+      padding: 8px 18px;
+      border-radius: 12px;
+      background-color: rgba(253, 248, 242, 0.92);
+      box-shadow: 0 4px 12px rgba(158, 42, 43, 0.2);
+      animation: stampPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    @keyframes stampPop {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) rotate(-25deg) scale(2.2);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) rotate(-12deg) scale(1);
+      }
+    }
+
+    /* Анимация всплывающих сердечек */
+    @keyframes floatHeart {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(0.8);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-130px) scale(1.5);
+      }
+    }
+
+    .floating-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      animation: floatHeart 1.6s ease-out forwards;
+    }
+
+    /* Эффект "Тёплого пледа" */
+    body.warm-blanket-mode {
+      background-color: #FBF1E3;
+    }
+    body.warm-blanket-mode::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 55%, rgba(212, 163, 89, 0.16) 100%);
+      pointer-events: none;
+      z-index: 35;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-goldSoft/30 selection:text-emeraldDeep">
+
+<!-- Снежный фон -->
+<canvas id="snowCanvas"></canvas>
+
+<!-- Верхняя панель управления атмосферой -->
+<header class="sticky top-0 z-30 backdrop-blur-md bg-cream/85 border-b border-goldSoft/25">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-full bg-emeraldDeep text-goldLight flex items-center justify-center text-sm shadow-sm">
+          <i class="fa-solid fa-tree"></i>
+        </span>
+      <span class="font-serif font-bold text-lg text-emeraldDeep tracking-tight">Мама • 2027</span>
+    </div>
+  </div>
+</header>
+
+<!-- 1. ГЛАВНЫЙ ЭКРАН (HERO) -->
+<section class="relative pt-12 pb-20 sm:pt-20 sm:pb-28 px-4 sm:px-6 overflow-hidden">
+  <!-- Декоративные мягкие пятна -->
+  <div class="absolute -top-24 -left-24 w-72 h-72 bg-goldSoft/15 rounded-full blur-3xl pointer-events-none"></div>
+  <div class="absolute top-32 -right-24 w-80 h-80 bg-emeraldDeep/10 rounded-full blur-3xl pointer-events-none"></div>
+
+  <div class="max-w-4xl mx-auto text-center relative z-10">
+    <!-- Бейдж -->
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emeraldDeep/10 border border-emeraldDeep/20 text-emeraldDeep text-xs sm:text-sm font-semibold mb-6 shadow-sm">
+      <span class="w-2 h-2 rounded-full bg-cranberry animate-ping"></span>
+      <span>Официальный портал Елены Хорт • 2027 </span>
+    </div>
+
+    <!-- Заголовок -->
+    <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-extrabold text-emeraldDeep leading-tight mb-6">
+      С Новым 2027 годом,<br />
+      <span class="text-cranberry italic">лучшая мама на свете!</span>
+    </h1>
+
+    <!-- Подзаголовок с добрым юмором -->
+    <p class="text-base sm:text-xl text-cocoaMuted max-w-2xl mx-auto leading-relaxed mb-10">
+      Сайт создан её самой лучшей дочерью
+    </p>
+
+    <!-- Кнопка "Открыть главный подарок" -->
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+      <button onclick="openMainGift()"
+              class="group relative inline-flex items-center gap-3 px-8 py-4 rounded-2xl bg-cranberry hover:bg-cranberryLight text-white font-bold text-base sm:text-lg shadow-lg shadow-cranberry/25 transition-all duration-300 hover:scale-105 active:scale-95">
+        <i class="fa-solid fa-gift text-goldLight text-xl group-hover:rotate-12 transition-transform"></i>
+        <span>Открыть главный подарок</span>
+      </button>
+    </div>
+
+    <!-- Маленькая шуточная сноска -->
+    <p class="mt-6 text-xs text-cocoaMuted/80">
+      * Одобрено Министерством Внутренних дел 2-го Прилукского переулка
+    </p>
+  </div>
+</section>
+
+<!-- 2. СЕКРЕТНАЯ СТАТИСТИКА И СУПЕРСИЛЫ МАМЫ -->
+<section id="statsSection" class="py-16 sm:py-20 px-4 sm:px-6 bg-creamDark/60 border-y border-goldSoft/20">
+  <div class="max-w-6xl mx-auto">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <span class="text-xs font-bold uppercase tracking-widest text-cranberry">Рассекреченный отчёт за 2026 год</span>
+      <h2 class="font-serif text-3xl sm:text-4xl font-bold text-emeraldDeep mt-2 mb-3">
+        Секретная статистика и суперсилы нашей Мамы
+      </h2>
+      <p class="text-sm sm:text-base text-cocoaMuted">
+        Цифры, которыми гордится весь мир (и особенно твои дети)
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Карточка 1 -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-goldSoft/25 flex flex-col justify-between hover:shadow-md transition-shadow">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+              <span class="w-12 h-12 rounded-2xl bg-emeraldDeep/10 text-emeraldDeep flex items-center justify-center text-xl">
+                <i class="fa-solid fa-magnifying-glass-location"></i>
+              </span>
+            <span class="px-3 py-1 rounded-full bg-emeraldDeep/10 text-emeraldDeep text-xs font-bold">
+                100% понимания шуток
+              </span>
+          </div>
+          <div class="font-serif text-4xl sm:text-5xl font-extrabold text-emeraldDeep mb-2">
+            100 шт.
+          </div>
+          <h3 class="font-bold text-lg text-cocoa mb-2">
+            Понятых шуток и слэнга, с вопросом «Что такое краш?»
+          </h3>
+        </div>
+        <p class="text-sm text-cocoaMuted mt-3 pt-3 border-t border-creamDark">
+          Включая кринж, краш, свэг, скуф, вайб, рофл.
+        </p>
+      </div>
+
+      <!-- Карточка 2 -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-goldSoft/25 flex flex-col justify-between hover:shadow-md transition-shadow">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+              <span class="w-12 h-12 rounded-2xl bg-goldSoft/20 text-goldSoft flex items-center justify-center text-xl">
+                <i class="fa-solid fa-award"></i>
+              </span>
+            <span class="px-3 py-1 rounded-full bg-goldLight text-cocoa text-xs font-bold">
+                Абсолютный рекорд
+              </span>
+          </div>
+          <div class="font-serif text-4xl sm:text-5xl font-extrabold text-cranberry mb-2">
+            0 раз
+          </div>
+          <h3 class="font-bold text-lg text-cocoa mb-2">
+            Фраз «А если все с крыши прыгнут, ты тоже прыгнешь?»
+          </h3>
+        </div>
+        <p class="text-sm text-cocoaMuted mt-3 pt-3 border-t border-creamDark">
+          Потому что ты самая мудрая, современная и понимающая мама в мире!
+        </p>
+      </div>
+
+      <!-- Карточка 3 (Интерактивная: Шапка и обед) -->
+      <div id="anxietyCard" class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border-2 border-cranberry/30 flex flex-col justify-between transition-all duration-500">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+              <span id="anxietyIconBg" class="w-12 h-12 rounded-2xl bg-cranberry/10 text-cranberry flex items-center justify-center text-xl transition-colors">
+                <i class="fa-solid fa-mitten"></i>
+              </span>
+            <span id="anxietyBadge" class="px-3 py-1 rounded-full bg-cranberry/10 text-cranberry text-xs font-bold">
+                Требуется проверка
+              </span>
+          </div>
+          <div id="anxietyValue" class="font-serif text-4xl sm:text-5xl font-extrabold text-cranberry mb-2 transition-all">
+            100%
+          </div>
+          <h3 class="font-bold text-lg text-cocoa mb-2">
+            Употребление слова «Да ебанаврот?»
+          </h3>
+        </div>
+
+        <div class="mt-4 pt-4 border-t border-creamDark">
+          <button id="hatAndFoodBtn" onclick="calmMomAnxiety()"
+                  class="w-full py-3 px-4 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-semibold text-sm sm:text-base transition-all flex items-center justify-center gap-2 shadow-sm active:scale-95">
+            <span>🧣 Сейчас опять?</span>
+          </button>
+          <div id="anxietySuccessMsg" class="hidden text-sm text-emeraldDeep font-medium bg-emeraldDeep/10 p-3.5 rounded-xl leading-relaxed">
+            💚 <strong>Фух, отлегло!</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Карточка 4 -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-goldSoft/25 flex flex-col justify-between hover:shadow-md transition-shadow">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+              <span class="w-12 h-12 rounded-2xl bg-emeraldDeep/10 text-emeraldDeep flex items-center justify-center text-xl">
+                <i class="fa-solid fa-infinity"></i>
+              </span>
+            <span class="px-3 py-1 rounded-full bg-emeraldDeep/10 text-emeraldDeep text-xs font-bold">
+                Неисчерпаемый ресурс
+              </span>
+          </div>
+          <div class="font-serif text-4xl sm:text-5xl font-extrabold text-emeraldDeep mb-2">
+            Бесконечность ∞
+          </div>
+          <h3 class="font-bold text-lg text-cocoa mb-2">
+            Запас терпения, доброты и мудрости
+          </h3>
+        </div>
+        <p class="text-sm text-cocoaMuted mt-3 pt-3 border-t border-creamDark">
+          Работает круглосуточно без выходных и перерывов на обед.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. ГЕНЕРАТОР МАМИНЫХ ОПРАВДАНИЙ И ЭКСТРЕННОЙ ПОДДЕРЖКИ -->
+<section class="py-16 sm:py-24 px-4 sm:px-6">
+  <div class="max-w-4xl mx-auto">
+    <div class="bg-emeraldDeep text-cream rounded-3xl p-8 sm:p-12 shadow-xl relative overflow-hidden">
+      <!-- Декоративные круги -->
+      <div class="absolute -right-16 -bottom-16 w-64 h-64 rounded-full bg-emeraldLight/40 pointer-events-none"></div>
+      <div class="absolute -left-12 -top-12 w-40 h-40 rounded-full bg-goldSoft/15 pointer-events-none"></div>
+
+      <div class="relative z-10 text-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 text-goldLight text-xs font-semibold mb-4">
+          <i class="fa-solid fa-kit-medical"></i>
+          <span>Скорая Машина помощь 24/7</span>
+        </div>
+
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white mb-3">
+          Указ об экстренной поддержке
+        </h2>
+        <p class="text-cream/80 text-sm sm:text-base max-w-xl mx-auto mb-8">
+          Если хочется улыбнуться — обязательно следуй указу!
+        </p>
+
+        <!-- Карточка с выпавшим оправданием/комплиментом -->
+        <div id="supportCardBox" class="bg-cream text-cocoa rounded-2xl p-6 sm:p-8 max-w-2xl mx-auto mb-8 shadow-inner min-h-[150px] flex flex-col items-center justify-center transition-all duration-300">
+            <span id="supportTag" class="text-xs font-bold uppercase tracking-wider text-cranberry mb-2">
+              Официальный указ №1
+            </span>
+          <p id="supportText" class="font-serif text-xl sm:text-2xl font-bold text-emeraldDeep leading-snug">
+            «Официальное разрешение: сегодня ужин готовит доставка (или Костя), а ты лежишь как королева!»
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. ИНТЕРАКТИВНАЯ ЧЕКОВАЯ КНИЖКА ЖЕЛАНИЙ НА 2027 ГОД -->
+<section id="couponsSection" class="py-16 sm:py-20 px-4 sm:px-6 bg-creamDark/60 border-y border-goldSoft/20">
+  <div class="max-w-6xl mx-auto">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <span class="text-xs font-bold uppercase tracking-widest text-cranberry">• Без срока годности •</span>
+      <h2 class="font-serif text-3xl sm:text-4xl font-bold text-emeraldDeep mt-2 mb-3">
+        Книжка желаний на 2027 год
+      </h2>
+      <p class="text-sm sm:text-base text-cocoaMuted">
+        Нажимай на кнопку «Активировать», делай скриншот и присылай нам, а мы исполним!
+      </p>
+    </div>
+
+    <!-- Сетка купонов -->
+    <div id="couponsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+      <!-- Купоны рендерятся через JS для удобного добавления новых -->
+    </div>
+
+    <!-- Конструктор собственного желания мамы -->
+    <div class="max-w-2xl mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-goldSoft/40">
+      <div class="flex items-center gap-3 mb-3">
+          <span class="w-10 h-10 rounded-full bg-goldLight text-emeraldDeep flex items-center justify-center text-lg">
+            <i class="fa-solid fa-pen-nib"></i>
+          </span>
+        <div>
+          <h3 class="font-serif text-xl font-bold text-emeraldDeep">Не нашла нужное желание?</h3>
+          <p class="text-xs sm:text-sm text-cocoaMuted">Впиши свою мечту ниже!</p>
+        </div>
+      </div>
+
+      <form onsubmit="addCustomCoupon(event)" class="flex flex-col sm:flex-row gap-3 mt-4">
+        <input id="customWishInput" type="text" required maxlength="120"
+               placeholder="Например: Огромный букет роз..."
+               class="flex-1 px-4 py-3.5 rounded-xl bg-cream border border-goldSoft/40 text-cocoa placeholder:text-cocoaMuted/60 focus:outline-none focus:ring-2 focus:ring-emeraldDeep text-sm sm:text-base" />
+        <button type="submit"
+                class="px-6 py-3.5 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-semibold text-sm sm:text-base transition-all whitespace-nowrap shadow-sm active:scale-95">
+          + Создать купон
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- 5. ТЁПЛОЕ НОВОГОДНЕЕ ПИСЬМО (ОТКРЫВАЮЩИЙСЯ КОНВЕРТ) -->
+<section class="py-20 sm:py-28 px-4 sm:px-6">
+  <div class="max-w-3xl mx-auto text-center">
+    <span class="text-xs font-bold uppercase tracking-widest text-cranberry">Самое главное</span>
+    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-emeraldDeep mt-2 mb-8">
+      Новогоднее письмо
+    </h2>
+
+    <!-- Закрытый конверт -->
+    <div id="closedEnvelope" onclick="openLoveLetter()"
+         class="cursor-pointer group max-w-xl mx-auto bg-gradient-to-br from-cranberry to-[#7A1C1D] text-cream rounded-3xl p-8 sm:p-12 shadow-xl border-2 border-goldSoft/50 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl relative overflow-hidden">
+      <div class="absolute inset-3 border border-goldSoft/30 rounded-2xl pointer-events-none"></div>
+
+      <!-- Сургучная печать -->
+      <div class="w-20 h-20 mx-auto mb-5 rounded-full bg-goldSoft text-cocoa flex items-center justify-center text-3xl shadow-lg group-hover:scale-110 transition-transform border-4 border-goldLight/60">
+        <i class="fa-solid fa-heart text-cranberry"></i>
+      </div>
+
+      <p class="font-serif italic text-2xl sm:text-3xl font-bold text-goldLight mb-2">
+        Для самой любимой мамы
+      </p>
+      <p class="text-sm text-cream/85 mb-6">
+        • Открыть в праздничном настроении •
+      </p>
+
+      <span class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/15 text-white text-sm font-semibold group-hover:bg-white/25 transition-colors">
+          <i class="fa-solid fa-envelope-open"></i>
+          <span>Нажми, чтобы распечатать конверт</span>
+        </span>
+    </div>
+
+    <!-- Открытое письмо (скрыто до клика) -->
+    <div id="openedLetter" class="hidden text-left bg-white rounded-3xl p-7 sm:p-12 shadow-xl border border-goldSoft/40 relative transition-all duration-500">
+      <div class="flex items-center justify-between border-b border-creamDark pb-4 mb-6">
+          <span class="font-serif italic text-xl sm:text-2xl font-bold text-cranberry">
+            Дорогая мамочка!
+          </span>
+        <span class="text-xs font-semibold text-cocoaMuted bg-cream px-3 py-1 rounded-full">
+            Новый год 2027 🎄
+          </span>
+      </div>
+
+      <div class="space-y-4 text-cocoa text-base sm:text-lg leading-relaxed">
+        <p>
+          За всеми нашими приколами и юмором стоит одна и самая важная вещь — <strong>я тебя бесконечно люблю</strong>.
+        </p>
+        <p>
+          Спасибо тебе за то, что ты есть в моей жизни и жизни Кости. Ты взваливаешь на себя наши переживания и проблемы, но знай: мы всегда готовы сделать всё то же самое. Наверное, это и значит СЕМЬЯ.
+        </p>
+        <p>
+          В наступающем <strong>2027 году</strong> я желаю тебе больше времени на себя, интересных путешествий и самых искренних людей рядом. Хоть мы и будем далеко, знай: я всегда рядом, это самое важное! Вместе мы свернем горы и выпьем мохито на пляже на Ибице.
+        </p>
+        <p class="font-serif italic text-xl text-emeraldDeep font-semibold pt-2">
+          С Новым годом, родная! Спасибо, что ты есть.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. ПОДВАЛ (FOOTER) -->
+<footer class="bg-emeraldDeep text-cream/90 py-10 px-4 text-center border-t-4 border-goldSoft">
+  <div class="max-w-4xl mx-auto">
+    <div class="flex items-center justify-center gap-2 text-goldLight text-lg mb-2">
+      <i class="fa-solid fa-star text-xs"></i>
+      <i class="fa-solid fa-tree"></i>
+      <i class="fa-solid fa-star text-xs"></i>
+    </div>
+    <p class="font-serif text-lg sm:text-xl font-semibold text-white">
+      • К встрече 2027 года готовы! •
+    </p>
+    <p class="text-xs text-cream/60 mt-2">
+      Все права защищены Акушко • 2027
+    </p>
+  </div>
+</footer>
+
+<!-- СКРИПТЫ ИНТЕРАКТИВНОСТИ -->
+<script>
+  // ==========================================
+  // 1. САЛЮТ ИЗ КОНФЕТТИ И ПЕРЕХОД К ПОДАРКУ
+  // ==========================================
+  function fireFestiveConfetti() {
+    if (typeof confetti === 'function') {
+      confetti({
+        particleCount: 90,
+        spread: 75,
+        origin: { y: 0.6 },
+        colors: ['#1B4332', '#9E2A2B', '#D4A359', '#FFFFFF']
+      });
+    }
+  }
+
+  function openMainGift() {
+    fireFestiveConfetti();
+    const target = document.getElementById('statsSection');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+
+  // ==========================================
+  // 2. ИНТЕРАКТИВ: УРОВЕНЬ ТРЕВОЖНОСТИ МАМЫ
+  // ==========================================
+  function calmMomAnxiety() {
+    const btn = document.getElementById('hatAndFoodBtn');
+    const msg = document.getElementById('anxietySuccessMsg');
+    const val = document.getElementById('anxietyValue');
+    const badge = document.getElementById('anxietyBadge');
+    const iconBg = document.getElementById('anxietyIconBg');
+    const card = document.getElementById('anxietyCard');
+
+    btn.classList.add('hidden');
+    msg.classList.remove('hidden');
+
+    val.textContent = '0%';
+    val.classList.remove('text-cranberry');
+    val.classList.add('text-emeraldDeep');
+
+    badge.textContent = 'Полный дзен';
+    badge.className = 'px-3 py-1 rounded-full bg-emeraldDeep/10 text-emeraldDeep text-xs font-bold';
+
+    iconBg.className = 'w-12 h-12 rounded-2xl bg-emeraldDeep/10 text-emeraldDeep flex items-center justify-center text-xl';
+    card.classList.remove('border-cranberry/30');
+    card.classList.add('border-emeraldDeep/40');
+
+    fireFestiveConfetti();
+  }
+
+  // ==========================================
+  // 3. ГЕНЕРАТОР МАМИНЫХ ОПРАВДАНИЙ И ПОДДЕРЖКИ
+  // ==========================================
+  const supportMessages = [
+    {
+      tag: 'Официальный указ №1',
+      text: '«Официальное разрешение: сегодня ужин готовит доставка, а ты лежишь как королева!»'
+    },
+    {
+      tag: 'Факт для резюме',
+      text: '«Напоминание: ты воспитала потрясающего человека, так что в резюме смело пиши "Гений педагогики".»'
+    },
+    {
+      tag: 'Срочный приказ по дому',
+      text: '«Внимание! Всем немедленно обнять маму в течение 10 секунд и налить ей вкусный чай!»'
+    },
+    {
+      tag: 'Индульгенция на отдых',
+      text: '«Пыль подождёт, посуда никуда не убежит, а вот сериал сам себя не посмотрит. Объявляется тихий час!»'
+    },
+    {
+      tag: 'Научно доказано',
+      text: '«Учёные подтвердили: 15 минут с чашкой кофе и шоколадкой в тишине восстанавливают 100% маминой маны.»'
+    },
+    {
+      tag: 'Комплимент дня',
+      text: '«Ты выглядишь настолько потрясающе, что новогодняя ёлка рядом с тобой нервно поправляет иголки!»'
+    },
+    {
+      tag: 'Золотое правило',
+      text: '«Если что-то пошло не по плану — просто улыбнись и скажи: "Это не бардак, это творческий процесс к 2027 году!".»'
+    },
+    {
+      tag: 'Секрет успеха',
+      text: '«Ты имеешь полное право ничего сегодня не решать. Делегируй все сложные вопросы на завтра (или на нас).»'
+    },
+    {
+      tag: 'Абсолютная истина',
+      text: '«Даже если в доме закончился сахар, твоя улыбка способна подсластить целый год!»'
+    },
+    {
+      tag: 'VIP-статус',
+      text: '«Напоминаем: ты не обязана быть идеальной 24/7. Для нас ты уже самая лучшая просто потому, что ты есть!»'
+    }
+  ];
+
+  let currentSupportIndex = 0;
+
+  function generateSupportCard() {
+    const box = document.getElementById('supportCardBox');
+    const tagEl = document.getElementById('supportTag');
+    const textEl = document.getElementById('supportText');
+
+    // Выбираем следующий индекс, чтобы не повторяться подряд
+    let nextIndex;
+    do {
+      nextIndex = Math.floor(Math.random() * supportMessages.length);
+    } while (nextIndex === currentSupportIndex && supportMessages.length > 1);
+
+    currentSupportIndex = nextIndex;
+
+    // Лёгкая анимация смены текста
+    box.style.opacity = '0.4';
+    box.style.transform = 'scale(0.97)';
+
+    setTimeout(() => {
+      tagEl.textContent = supportMessages[currentSupportIndex].tag;
+      textEl.textContent = supportMessages[currentSupportIndex].text;
+      box.style.opacity = '1';
+      box.style.transform = 'scale(1)';
+    }, 150);
+  }
+
+  // ==========================================
+  // 4. ЧЕКОВАЯ КНИЖКА ЖЕЛАНИЙ НА 2027 ГОД
+  // ==========================================
+  const couponsData = [
+    {
+      id: 1,
+      number: 'Купон №1',
+      icon: 'fa-utensils',
+      title: 'Освобождение от готовки и мытья посуды на целый день',
+      desc: 'Чистый дом без твоего участия.',
+      badge: 'Без срока годности',
+      activated: false
+    },
+    {
+      id: 2,
+      number: 'Купон №2',
+      icon: 'fa-mobile-screen-button',
+      title: 'Немедленный созвон, чтобы обсудить последние темы',
+      desc: 'Без единой отговорки.',
+      badge: 'Созвон',
+      activated: false
+    },
+    {
+      id: 3,
+      number: 'Купон №3',
+      icon: 'fa-masks-theater',
+      title: 'Совместный поход в кино, театр или любимое кафе',
+      desc: 'Выбираешь место и время ты, а счёт закрываем мы.',
+      badge: 'Всё включено',
+      activated: false
+    },
+    {
+      id: 6,
+      number: 'Купон №4 • ДЖЕКПОТ',
+      icon: 'fa-star',
+      title: 'Любое твоё желание в пределах разумного',
+      desc: 'И даже чуть-чуть за пределами разумного!',
+      badge: 'Суперприз 2027',
+      activated: false
+    }
+  ];
+
+  function renderCoupons() {
+    const grid = document.getElementById('couponsGrid');
+    grid.innerHTML = '';
+
+    couponsData.forEach((coupon) => {
+      const card = document.createElement('div');
+      card.className = `coupon-card rounded-3xl p-6 flex flex-col justify-between overflow-hidden ${
+        coupon.activated ? 'bg-cream/60' : 'bg-white'
+      }`;
+
+      card.innerHTML = `
+          ${coupon.activated ? '<div class="stamp-activated">АКТИВИРОВАНО</div>' : ''}
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-bold uppercase tracking-wider text-cranberry">${coupon.number}</span>
+              <span class="px-2.5 py-1 rounded-full bg-goldLight text-cocoa text-xs font-semibold">${coupon.badge}</span>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-emeraldDeep/10 text-emeraldDeep flex items-center justify-center text-lg mb-4">
+              <i class="fa-solid ${coupon.icon}"></i>
+            </div>
+            <h3 class="font-serif text-xl font-bold text-emeraldDeep leading-snug mb-2">
+              ${coupon.title}
+            </h3>
+            <p class="text-sm text-cocoaMuted mb-6">
+              ${coupon.desc}
+            </p>
+          </div>
+          <button onclick="activateCoupon(${coupon.id})"
+            ${coupon.activated ? 'disabled' : ''}
+            class="w-full py-3 px-4 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 ${
+        coupon.activated
+          ? 'bg-emeraldDeep/15 text-emeraldDeep cursor-default'
+          : 'bg-emeraldDeep hover:bg-emeraldLight text-white shadow-sm active:scale-95'
+      }">
+            ${
+        coupon.activated
+          ? '<i class="fa-solid fa-circle-check"></i><span>Купон использован (ждёт исполнения!)</span>'
+          : '<i class="fa-solid fa-ticket"></i><span>Активировать купон</span>'
+      }
+          </button>
+        `;
+
+      grid.appendChild(card);
+    });
+  }
+
+  function activateCoupon(id) {
+    const item = couponsData.find((c) => c.id === id);
+    if (item && !item.activated) {
+      item.activated = true;
+      renderCoupons();
+      fireFestiveConfetti();
+    }
+  }
+
+  function addCustomCoupon(event) {
+    event.preventDefault();
+    const input = document.getElementById('customWishInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const newId = couponsData.length + 1;
+    couponsData.push({
+      id: newId,
+      number: `Купон №${newId} • ЛИЧНЫЙ`,
+      icon: 'fa-wand-sparkles',
+      title: text,
+      desc: 'Специальное новогоднее желание, созданное лично мамой.',
+      badge: 'Обязательно к исполнению',
+      activated: false
+    });
+
+    input.value = '';
+    renderCoupons();
+    fireFestiveConfetti();
+  }
+
+  // Инициализация купонов при загрузке
+  renderCoupons();
+
+  // ==========================================
+  // 5. ОТКРЫТИЕ ПИСЬМА И ОБЪЯТИЯ ЧЕРЕЗ ЭКРАН
+  // ==========================================
+  function openLoveLetter() {
+    const envelope = document.getElementById('closedEnvelope');
+    const letter = document.getElementById('openedLetter');
+
+    envelope.classList.add('hidden');
+    letter.classList.remove('hidden');
+    fireFestiveConfetti();
+  }
+
+  let hugsCount = 1;
+
+  function sendVirtualHug(event) {
+    hugsCount++;
+    document.getElementById('hugCounter').textContent = hugsCount;
+
+    // Создаём несколько всплывающих сердечек вокруг кнопки
+    const rect = event.currentTarget.getBoundingClientRect();
+    const emojis = ['❤️', '💖', '🥰', '🤗', '✨'];
+
+    for (let i = 0; i < 6; i++) {
+      const heart = document.createElement('div');
+      heart.className = 'floating-heart text-2xl';
+      heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+
+      const offsetX = (Math.random() - 0.5) * 120;
+      heart.style.left = `${rect.left + rect.width / 2 + offsetX}px`;
+      heart.style.top = `${rect.top}px`;
+      heart.style.animationDuration = `${1.1 + Math.random() * 0.7}s`;
+
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 1800);
+    }
+  }
+
+  // ==========================================
+  // 6. АНИМАЦИЯ СНЕГА И РЕЖИМЫ АТМОСФЕРЫ
+  // ==========================================
+  const canvas = document.getElementById('snowCanvas');
+  const ctx = canvas.getContext('2d');
+  let snowflakes = [];
+  let weatherMode = 'normal'; // 'normal' | 'blizzard' | 'blanket'
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function createSnowflakes(count) {
+    snowflakes = [];
+    for (let i = 0; i < count; i++) {
+      snowflakes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        radius: Math.random() * 3.2 + 1.2,
+        speedY: Math.random() * 1.2 + 0.4,
+        speedX: (Math.random() - 0.5) * 0.6,
+        opacity: Math.random() * 0.55 + 0.25
+      });
+    }
+  }
+
+  createSnowflakes(55);
+
+  function setWeatherMode(mode) {
+    weatherMode = mode;
+
+    // Сброс активных стилей кнопок
+    const btnNormal = document.getElementById('btnSnowNormal');
+    const btnBlizzard = document.getElementById('btnSnowBlizzard');
+    const btnBlanket = document.getElementById('btnWarmBlanket');
+
+    [btnNormal, btnBlizzard, btnBlanket].forEach((btn) => {
+      btn.className = 'px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-cocoaMuted hover:text-emeraldDeep transition-all';
+    });
+
+    document.body.classList.remove('warm-blanket-mode');
+
+    if (mode === 'normal') {
+      btnNormal.className = 'px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-emeraldDeep text-white shadow-sm';
+      createSnowflakes(55);
+    } else if (mode === 'blizzard') {
+      btnBlizzard.className = 'px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-cranberry text-white shadow-sm';
+      createSnowflakes(160);
+    } else if (mode === 'blanket') {
+      btnBlanket.className = 'px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-goldSoft text-cocoa shadow-sm';
+      document.body.classList.add('warm-blanket-mode');
+      snowflakes = [];
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  function animateSnow() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (weatherMode !== 'blanket') {
+      const speedMultiplier = weatherMode === 'blizzard' ? 2.6 : 1;
+      const windMultiplier = weatherMode === 'blizzard' ? 3.2 : 1;
+
+      snowflakes.forEach((flake) => {
+        ctx.beginPath();
+        ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(212, 163, 89, ${flake.opacity * 0.45})`;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(flake.x, flake.y, flake.radius * 0.75, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity + 0.2})`;
+        ctx.fill();
+
+        flake.y += flake.speedY * speedMultiplier;
+        flake.x += flake.speedX * windMultiplier;
+
+        if (flake.y > canvas.height) {
+          flake.y = -5;
+          flake.x = Math.random() * canvas.width;
+        }
+        if (flake.x > canvas.width) flake.x = 0;
+        if (flake.x < 0) flake.x = canvas.width;
+      });
+    }
+
+    requestAnimationFrame(animateSnow);
+  }
+
+  animateSnow();
+</script>
+</body>
+</html>
