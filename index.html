@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>С Новым 2027 годом, лучшая мама на свете!</title>
-
+  <link rel="icon" type="image-x/icon" href="../img/images.ico" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
@@ -124,6 +124,34 @@
       animation: floatHeart 1.6s ease-out forwards;
     }
 
+    /* Выглядывающие по бокам ёлки и снеговики при скроллинге */
+    .peeking-festive {
+      position: fixed;
+      font-size: 3.3rem;
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+      z-index: 46;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.14));
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .peeking-festive.left {
+      left: 0;
+      transform: translateX(-115%) rotate(0deg);
+    }
+    .peeking-festive.left.show {
+      transform: translateX(-12%) rotate(18deg);
+    }
+
+    .peeking-festive.right {
+      right: 0;
+      transform: translateX(115%) rotate(0deg);
+    }
+    .peeking-festive.right.show {
+      transform: translateX(12%) rotate(-18deg);
+    }
+
     /* Эффект "Тёплого пледа" */
     body.warm-blanket-mode {
       background-color: #FBF1E3;
@@ -142,6 +170,12 @@
 
 <!-- Снежный фон -->
 <canvas id="snowCanvas"></canvas>
+
+<!-- Выглядывающие по бокам ёлки и снеговики -->
+<div id="festiveLeftTop" class="peeking-festive left" style="top: 24%;">🎄</div>
+<div id="festiveRightMid" class="peeking-festive right" style="top: 48%;">⛄</div>
+<div id="festiveLeftBottom" class="peeking-festive left" style="top: 72%;">☃️</div>
+<div id="festiveRightBottom" class="peeking-festive right" style="top: 82%;">🎄</div>
 
 <!-- Верхняя панель управления атмосферой -->
 <header class="sticky top-0 z-30 backdrop-blur-md bg-cream/85 border-b border-goldSoft/25">
@@ -184,13 +218,13 @@
       <button onclick="openMainGift()"
               class="group relative inline-flex items-center gap-3 px-8 py-4 rounded-2xl bg-cranberry hover:bg-cranberryLight text-white font-bold text-base sm:text-lg shadow-lg shadow-cranberry/25 transition-all duration-300 hover:scale-105 active:scale-95">
         <i class="fa-solid fa-gift text-goldLight text-xl group-hover:rotate-12 transition-transform"></i>
-        <span>Открыть главный подарок</span>
+        <span>Открыть статистику за этот год</span>
       </button>
     </div>
 
     <!-- Маленькая шуточная сноска -->
     <p class="mt-6 text-xs text-cocoaMuted/80">
-      * Одобрено Министерством Внутренних дел 2-го Прилукского переулка
+      - Одобрено Министерством Внутренних дел 2-го Прилукского переулка
     </p>
   </div>
 </section>
@@ -204,7 +238,7 @@
         Секретная статистика и суперсилы нашей Мамы
       </h2>
       <p class="text-sm sm:text-base text-cocoaMuted">
-        Цифры, которыми гордится весь мир (и особенно твои дети)
+        Цифры, которыми гордятся твои дети
       </p>
     </div>
 
@@ -251,7 +285,7 @@
           </h3>
         </div>
         <p class="text-sm text-cocoaMuted mt-3 pt-3 border-t border-creamDark">
-          Потому что ты самая мудрая, современная и понимающая мама в мире!
+          Потому что ты самая современная и понимающая мама в мире!
         </p>
       </div>
 
@@ -280,7 +314,7 @@
             <span>🧣 Сейчас опять?</span>
           </button>
           <div id="anxietySuccessMsg" class="hidden text-sm text-emeraldDeep font-medium bg-emeraldDeep/10 p-3.5 rounded-xl leading-relaxed">
-            💚 <strong>Фух, отлегло!</strong>
+            💚 <strong>Фух, пронесло!</strong>
           </div>
         </div>
       </div>
@@ -300,7 +334,7 @@
             Бесконечность ∞
           </div>
           <h3 class="font-bold text-lg text-cocoa mb-2">
-            Запас терпения, доброты и мудрости
+            Запас терпения и доброты
           </h3>
         </div>
         <p class="text-sm text-cocoaMuted mt-3 pt-3 border-t border-creamDark">
@@ -326,7 +360,7 @@
         </div>
 
         <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white mb-3">
-          Указ об экстренной поддержке
+          Указ N1
         </h2>
         <p class="text-cream/80 text-sm sm:text-base max-w-xl mx-auto mb-8">
           Если хочется улыбнуться — обязательно следуй указу!
@@ -355,7 +389,7 @@
         Книжка желаний на 2027 год
       </h2>
       <p class="text-sm sm:text-base text-cocoaMuted">
-        Нажимай на кнопку «Активировать», делай скриншот и присылай нам, а мы исполним!
+        Нажимай на кнопку «Активировать», делай скриншот и присылай нам!
       </p>
     </div>
 
@@ -363,28 +397,52 @@
     <div id="couponsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
       <!-- Купоны рендерятся через JS для удобного добавления новых -->
     </div>
+  </div>
+</section>
 
-    <!-- Конструктор собственного желания мамы -->
-    <div class="max-w-2xl mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-goldSoft/40">
-      <div class="flex items-center gap-3 mb-3">
-          <span class="w-10 h-10 rounded-full bg-goldLight text-emeraldDeep flex items-center justify-center text-lg">
-            <i class="fa-solid fa-pen-nib"></i>
-          </span>
-        <div>
-          <h3 class="font-serif text-xl font-bold text-emeraldDeep">Не нашла нужное желание?</h3>
-          <p class="text-xs sm:text-sm text-cocoaMuted">Впиши свою мечту ниже!</p>
+<!-- 4.5. ФОТОГАЛЕРЕЯ (ДОБАВЛЯЙТЕ СВОИ ФОТО ЗДЕСЬ) -->
+<section id="gallerySection" class="py-16 sm:py-20 px-4 sm:px-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <span class="text-xs font-bold uppercase tracking-widest text-cranberry">• Семейный архив •</span>
+      <h2 class="font-serif text-3xl sm:text-4xl font-bold text-emeraldDeep mt-2 mb-3">
+        Наши моменты за этот год
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+      <!-- Фото 1 -->
+      <div class="bg-white p-4 pb-6 rounded-3xl shadow-sm border border-goldSoft/25 hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+        <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-creamDark mb-4">
+          <!-- Замените путь в src="..." на ваше фото -->
+          <img src="IMG_5461%20(1).jpeg" class="w-full h-full object-cover" />
         </div>
+        <p class="font-serif font-bold text-lg text-emeraldDeep text-center">
+          В этот момент жизнь изменилась
+        </p>
       </div>
 
-      <form onsubmit="addCustomCoupon(event)" class="flex flex-col sm:flex-row gap-3 mt-4">
-        <input id="customWishInput" type="text" required maxlength="120"
-               placeholder="Например: Огромный букет роз..."
-               class="flex-1 px-4 py-3.5 rounded-xl bg-cream border border-goldSoft/40 text-cocoa placeholder:text-cocoaMuted/60 focus:outline-none focus:ring-2 focus:ring-emeraldDeep text-sm sm:text-base" />
-        <button type="submit"
-                class="px-6 py-3.5 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-semibold text-sm sm:text-base transition-all whitespace-nowrap shadow-sm active:scale-95">
-          + Создать купон
-        </button>
-      </form>
+      <!-- Фото 2 -->
+      <div class="bg-white p-4 pb-6 rounded-3xl shadow-sm border border-goldSoft/25 hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+        <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-creamDark mb-4">
+          <!-- Замените путь в src="..." на ваше фото -->
+          <img src="IMG_5460.jpeg" alt="Фото 2" class="w-full h-full object-cover" />
+        </div>
+        <p class="font-serif font-bold text-lg text-emeraldDeep text-center">
+          Вы вдвоём очень красивые!
+        </p>
+      </div>
+
+      <!-- Фото 3 -->
+      <div class="bg-white p-4 pb-6 rounded-3xl shadow-sm border border-goldSoft/25 hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+        <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-creamDark mb-4">
+          <!-- Замените путь в src="..." на ваше фото -->
+          <img src="IMG_5462.jpeg" alt="Фото 3" class="w-full h-full object-cover" />
+        </div>
+        <p class="font-serif font-bold text-lg text-emeraldDeep text-center">
+          Самый лучший день лета
+        </p>
+      </div>
     </div>
   </div>
 </section>
@@ -411,7 +469,7 @@
         Для самой любимой мамы
       </p>
       <p class="text-sm text-cream/85 mb-6">
-        • Открыть в праздничном настроении •
+        - Открыть в праздничном настроении •
       </p>
 
       <span class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/15 text-white text-sm font-semibold group-hover:bg-white/25 transition-colors">
@@ -458,7 +516,7 @@
       <i class="fa-solid fa-star text-xs"></i>
     </div>
     <p class="font-serif text-lg sm:text-xl font-semibold text-white">
-      • К встрече 2027 года готовы! •
+      - К встрече 2027 года готовы! •
     </p>
     <p class="text-xs text-cream/60 mt-2">
       Все права защищены Акушко • 2027
@@ -521,48 +579,6 @@
   // ==========================================
   // 3. ГЕНЕРАТОР МАМИНЫХ ОПРАВДАНИЙ И ПОДДЕРЖКИ
   // ==========================================
-  const supportMessages = [
-    {
-      tag: 'Официальный указ №1',
-      text: '«Официальное разрешение: сегодня ужин готовит доставка, а ты лежишь как королева!»'
-    },
-    {
-      tag: 'Факт для резюме',
-      text: '«Напоминание: ты воспитала потрясающего человека, так что в резюме смело пиши "Гений педагогики".»'
-    },
-    {
-      tag: 'Срочный приказ по дому',
-      text: '«Внимание! Всем немедленно обнять маму в течение 10 секунд и налить ей вкусный чай!»'
-    },
-    {
-      tag: 'Индульгенция на отдых',
-      text: '«Пыль подождёт, посуда никуда не убежит, а вот сериал сам себя не посмотрит. Объявляется тихий час!»'
-    },
-    {
-      tag: 'Научно доказано',
-      text: '«Учёные подтвердили: 15 минут с чашкой кофе и шоколадкой в тишине восстанавливают 100% маминой маны.»'
-    },
-    {
-      tag: 'Комплимент дня',
-      text: '«Ты выглядишь настолько потрясающе, что новогодняя ёлка рядом с тобой нервно поправляет иголки!»'
-    },
-    {
-      tag: 'Золотое правило',
-      text: '«Если что-то пошло не по плану — просто улыбнись и скажи: "Это не бардак, это творческий процесс к 2027 году!".»'
-    },
-    {
-      tag: 'Секрет успеха',
-      text: '«Ты имеешь полное право ничего сегодня не решать. Делегируй все сложные вопросы на завтра (или на нас).»'
-    },
-    {
-      tag: 'Абсолютная истина',
-      text: '«Даже если в доме закончился сахар, твоя улыбка способна подсластить целый год!»'
-    },
-    {
-      tag: 'VIP-статус',
-      text: '«Напоминаем: ты не обязана быть идеальной 24/7. Для нас ты уже самая лучшая просто потому, что ты есть!»'
-    }
-  ];
 
   let currentSupportIndex = 0;
 
@@ -571,7 +587,6 @@
     const tagEl = document.getElementById('supportTag');
     const textEl = document.getElementById('supportText');
 
-    // Выбираем следующий индекс, чтобы не повторяться подряд
     let nextIndex;
     do {
       nextIndex = Math.floor(Math.random() * supportMessages.length);
@@ -579,7 +594,6 @@
 
     currentSupportIndex = nextIndex;
 
-    // Лёгкая анимация смены текста
     box.style.opacity = '0.4';
     box.style.transform = 'scale(0.97)';
 
@@ -617,14 +631,14 @@
       id: 3,
       number: 'Купон №3',
       icon: 'fa-masks-theater',
-      title: 'Совместный поход в кино, театр или любимое кафе',
-      desc: 'Выбираешь место и время ты, а счёт закрываем мы.',
+      title: 'Совместный поход в кино или любимое кафе',
+      desc: 'Выбираем вместе место и веселимся!',
       badge: 'Всё включено',
       activated: false
     },
     {
       id: 6,
-      number: 'Купон №4 • ДЖЕКПОТ',
+      number: 'Купон №4',
       icon: 'fa-star',
       title: 'Любое твоё желание в пределах разумного',
       desc: 'И даже чуть-чуть за пределами разумного!',
@@ -729,9 +743,9 @@
 
   function sendVirtualHug(event) {
     hugsCount++;
-    document.getElementById('hugCounter').textContent = hugsCount;
+    const counter = document.getElementById('hugCounter');
+    if (counter) counter.textContent = hugsCount;
 
-    // Создаём несколько всплывающих сердечек вокруг кнопки
     const rect = event.currentTarget.getBoundingClientRect();
     const emojis = ['❤️', '💖', '🥰', '🤗', '✨'];
 
@@ -756,7 +770,7 @@
   const canvas = document.getElementById('snowCanvas');
   const ctx = canvas.getContext('2d');
   let snowflakes = [];
-  let weatherMode = 'normal'; // 'normal' | 'blizzard' | 'blanket'
+  let weatherMode = 'normal';
 
   function resizeCanvas() {
     canvas.width = window.innerWidth;
@@ -782,54 +796,18 @@
 
   createSnowflakes(55);
 
-  function setWeatherMode(mode) {
-    weatherMode = mode;
-
-    // Сброс активных стилей кнопок
-    const btnNormal = document.getElementById('btnSnowNormal');
-    const btnBlizzard = document.getElementById('btnSnowBlizzard');
-    const btnBlanket = document.getElementById('btnWarmBlanket');
-
-    [btnNormal, btnBlizzard, btnBlanket].forEach((btn) => {
-      btn.className = 'px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-cocoaMuted hover:text-emeraldDeep transition-all';
-    });
-
-    document.body.classList.remove('warm-blanket-mode');
-
-    if (mode === 'normal') {
-      btnNormal.className = 'px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-emeraldDeep text-white shadow-sm';
-      createSnowflakes(55);
-    } else if (mode === 'blizzard') {
-      btnBlizzard.className = 'px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-cranberry text-white shadow-sm';
-      createSnowflakes(160);
-    } else if (mode === 'blanket') {
-      btnBlanket.className = 'px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-goldSoft text-cocoa shadow-sm';
-      document.body.classList.add('warm-blanket-mode');
-      snowflakes = [];
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-    }
-  }
-
   function animateSnow() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     if (weatherMode !== 'blanket') {
-      const speedMultiplier = weatherMode === 'blizzard' ? 2.6 : 1;
-      const windMultiplier = weatherMode === 'blizzard' ? 3.2 : 1;
-
       snowflakes.forEach((flake) => {
         ctx.beginPath();
         ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(212, 163, 89, ${flake.opacity * 0.45})`;
+        ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
         ctx.fill();
 
-        ctx.beginPath();
-        ctx.arc(flake.x, flake.y, flake.radius * 0.75, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity + 0.2})`;
-        ctx.fill();
-
-        flake.y += flake.speedY * speedMultiplier;
-        flake.x += flake.speedX * windMultiplier;
+        flake.y += flake.speedY;
+        flake.x += flake.speedX;
 
         if (flake.y > canvas.height) {
           flake.y = -5;
@@ -844,6 +822,41 @@
   }
 
   animateSnow();
+
+  // ==========================================
+  // 7. ВЫГЛЯДЫВАЮЩИЕ ПО БОКАМ ЁЛКИ И СНЕГОВИКИ ПРИ СКРОЛЛИНГЕ
+  // ==========================================
+  (function () {
+    const characters = [
+      document.getElementById('festiveLeftTop'),
+      document.getElementById('festiveRightMid'),
+      document.getElementById('festiveLeftBottom'),
+      document.getElementById('festiveRightBottom')
+    ];
+
+    let hideFestiveTimer = null;
+
+    window.addEventListener('scroll', () => {
+      const scrollY = window.scrollY;
+
+      if (scrollY > 500) {
+        const activeIndex = Math.floor(scrollY / 280) % characters.length;
+
+        characters.forEach((el, idx) => {
+          if (idx === activeIndex) {
+            el.classList.add('show');
+          } else {
+            el.classList.remove('show');
+          }
+        });
+
+        clearTimeout(hideFestiveTimer);
+        hideFestiveTimer = setTimeout(() => {
+          characters.forEach((el) => el.classList.remove('show'));
+        }, 1200);
+      }
+    }, { passive: true });
+  })();
 </script>
 </body>
 </html>
